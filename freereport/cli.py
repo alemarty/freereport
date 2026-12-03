@@ -85,6 +85,16 @@ def _cost_line(backend, model: str) -> str:
     return f"\n  Cost: ${now:.2f}"
 
 
+PLAN_PRIVACY = (
+    "PRIVACY: your paper is read by the assistant on your ChatGPT or Claude plan. On those plans your chats\n"
+    "can be used to train AI models unless you turn it off, so do that before you go on:\n"
+    "  ChatGPT (Codex): Settings > Data controls > 'Improve the model for everyone' > off\n"
+    "  Claude (Claude Code): Settings > Privacy > 'Help improve our AI models' > off\n")
+GEMINI_PRIVACY = (
+    "PRIVACY: on Google's free Gemini tier, what you send can be used to improve Google's products and read by\n"
+    "human reviewers. Use a key with billing turned on (the paid tier) for unpublished work.")
+
+
 def _go(est: "estimate.Estimate", args, paper: Paper | None = None, limits: bool = True) -> bool:
     """True when the run should go ahead (checks the limits, prints the estimate first)."""
     args.refused = False  # True when a check stops the run (a plain 'no' from the user is not an error)
@@ -163,6 +173,8 @@ def main(argv: list[str] | None = None) -> int:
         return _assistant(args)
     if args.overnight and provider(args.model) != "anthropic":
         parser.error("--overnight works with Claude models for now; leave it out for GPT or Gemini")
+    if provider(args.model) == "google":
+        print(GEMINI_PRIVACY, file=sys.stderr)
     if args.command == "respond":
         return _respond(args)
     if args.quick and (args.deepdive or args.blindspot or args.council or args.journal):
@@ -243,6 +255,8 @@ def _assistant(args) -> int:
         result, backend = assistant.run(load(args.paper), opts, work)
     except assistant.NeedAnswer as need:
         done = len(list((work / "answers").glob("*.json")))
+        if not done:  # the first step: say it once, before any of the paper is read
+            print(PLAN_PRIVACY)
         print(f"NEXT STEP ({done} done so far): {need.label}\n"
               f"  1. Do the task in   {need.task_file}\n"
               f"  2. Save the answer  {need.answer_file}\n"

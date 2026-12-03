@@ -18,6 +18,11 @@ time and builds the report at the end.
    missed), `--council` (five reviewers and a chair give one joint opinion on the whole paper),
    `--journal "Name"` (the council also judges fit with that journal; turns on `--council`). With no
    options it runs the 3 core checks. Keep the same options for every run.
+
+   The first run prints a `PRIVACY` note. Before you read the paper, pass it on to the person: on a
+   ChatGPT or Claude plan their chats can be used to train AI models unless they turn that setting off.
+   Give them the menu path it prints and wait until they say it is off (or that they accept it). Skip
+   this only if they already told you in this conversation.
 3. **Loop until DONE.** Each run prints `NEXT STEP` with a task file and an answer file:
    - read the task file, then read the manuscript files it lists, in full (the LaTeX source has
      'line|' numbers; look at the figure images too);
