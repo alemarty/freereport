@@ -17,8 +17,7 @@ Every reported issue gives a **page number, a location and an exact quote**, so 
 7. [My paper has referee reports. What can FreeReport do?](#7-my-paper-has-referee-reports-what-can-freereport-do)
 8. [I revised my paper. Can it check it before I resubmit?](#8-i-revised-my-paper-can-it-check-it-before-i-resubmit)
 9. [Would my paper be leaked, or used to train AI?](#9-would-my-paper-be-leaked-or-used-to-train-ai)
-10. [Can I try it first on a sample paper?](#10-can-i-try-it-first-on-a-sample-paper)
-11. [Can I share or change the code?](#11-can-i-share-or-change-the-code)
+10. [Can I share or change the code?](#11-can-i-share-or-change-the-code)
 
 ## 1. What does FreeReport check?
 
@@ -293,29 +292,8 @@ In plan mode FreeReport shows a privacy reminder at the start, and the assistant
 
 Turning a setting off only covers new chats; anything already used for training stays in models already trained. These are the companies' rules in December 2026; check their pages if in doubt: [Anthropic](https://privacy.claude.com/en/articles/12109829-how-do-i-change-my-model-improvement-privacy-settings), [Claude Code](https://code.claude.com/docs/en/data-usage), [OpenAI](https://help.openai.com/en/articles/5722486-how-your-data-is-used-to-improve-model-performance), [Gemini API](https://ai.google.dev/gemini-api/terms).
 
-## 10. Can I try it first on a sample paper?
 
-`examples/sample_paper.pdf` is a one-page fake paper with 3 planted errors (listed in `examples/make_sample_paper.py`). A good run should find all three.
-
-```bash
-freereport check examples/sample_paper.pdf
-```
-
-## 11. Can I share or change the code?
+## 10. Can I share or change the code?
 
 All rights reserved. You may download and run FreeReport to check your own papers, and read the code, but not copy, change, redistribute or sell it, or build a product or service on it, without written permission. See [LICENSE](LICENSE).
 
-## For developers
-
-**Tests.** The tests use a fake model, so they cost nothing.
-
-```bash
-pip install -e ".[dev]"
-pytest
-```
-
-**Roadmap.**
-
-1. ✅ Checker using the Claude API.
-2. Test on 5 to 10 real papers with known errors; measure errors found, false alarms and cost.
-3. University supercomputer (HPC) version: run an open model with vLLM on the cluster and point FreeReport at it.
