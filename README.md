@@ -1,8 +1,26 @@
 # FreeReport
 
-Free referee report for scientific research. Runs locally (on the researcher's computer), through an API, or on an institution's HPC (high-performance computing) cluster. It lets all researchers get high-quality feedback on their work without high fees, using university resources, and protects scientific integrity and data confidentiality by running locally.
+Free referee report for scientific research. FreeReport checks an academic paper the way a careful referee would, before you submit: **math errors**, **numbers that don't match the tables**, and, if you ask, an opinion on the paper as a whole and its fit with a target journal. It runs on your own computer, with your own AI account.
 
-This first version checks academic papers for **math errors** and **numbers that don't match the tables**, before you submit.
+Every reported issue gives a **page number, a location and an exact quote**, so you can check it yourself in a minute.
+
+> **Before every new check, update FreeReport.** Inside the `freereport` folder, run `git pull` and then `pip install -e .`. Without this you run an old version and miss the latest fixes. (If you use Codex or Claude Code, the assistant does this for you.)
+
+## Questions
+
+1. [What does FreeReport check?](#1-what-does-freereport-check)
+2. [How do I set up FreeReport?](#2-how-do-i-set-up-freereport)
+3. [How do I check my paper?](#3-how-do-i-check-my-paper)
+4. [I have a ChatGPT or Claude plan but no API key. Can I still use it?](#4-i-have-a-chatgpt-or-claude-plan-but-no-api-key-can-i-still-use-it)
+5. [How much does it cost, and how do I keep it low?](#5-how-much-does-it-cost-and-how-do-i-keep-it-low)
+6. [How do I use the additional features (deeper checks, council, journal fit)?](#6-how-do-i-use-the-additional-features)
+7. [My paper has referee reports. What can FreeReport do?](#7-my-paper-has-referee-reports-what-can-freereport-do)
+8. [I revised my paper. Can it check it before I resubmit?](#8-i-revised-my-paper-can-it-check-it-before-i-resubmit)
+9. [Would my paper be leaked, or used to train AI?](#9-would-my-paper-be-leaked-or-used-to-train-ai)
+10. [Can I try it first on a sample paper?](#10-can-i-try-it-first-on-a-sample-paper)
+11. [Can I share or change the code?](#11-can-i-share-or-change-the-code)
+
+## 1. What does FreeReport check?
 
 It runs three AI "agents" (separate AI calls, each with its own job):
 
@@ -12,65 +30,11 @@ It runs three AI "agents" (separate AI calls, each with its own job):
 | 2. Data Auditor | Compares numbers in the text with the tables (sample sizes, coefficients, p-values, totals). |
 | 3. Synthesis Critic | Re-checks every issue the first two raised and throws out false alarms. |
 
-Every reported issue gives a **page number, a location and an exact quote**, so you can check it yourself in a minute. The tool also confirms each quote really exists in the PDF; if it can't, the report marks it with ⚠️.
+The tool also confirms each quote really exists in the PDF; if it can't, the report marks it with ⚠️. More checks can be added on top (see [question 6](#6-how-do-i-use-the-additional-features)).
 
-> **Before every new check, update FreeReport.** Inside the `freereport` folder, run `git pull` and then `pip install -e .`. Without this you run an old version and miss the latest fixes. (If you use Codex or Claude Code, the assistant does this for you.)
+## 2. How do I set up FreeReport?
 
-## Quick start (best model)
-
-For someone who just wants to run it on a paper with a top model. Copy each line into a terminal (Terminal on macOS, PowerShell on Windows).
-
-1. **Get the code** (first time only). You need Python 3.10 or newer and git.
-   ```bash
-   git clone https://github.com/alemarty/freereport.git
-   cd freereport
-   pip install -e .
-   ```
-   Already have it? Get the latest version instead, from inside the `freereport` folder:
-   ```bash
-   git pull
-   pip install -e .
-   ```
-2. **Set your API key** for the company whose model you use (see the table below). For example, for Claude:
-   - macOS / Linux: `export ANTHROPIC_API_KEY="sk-ant-..."`
-   - Windows PowerShell: `$env:ANTHROPIC_API_KEY = "sk-ant-..."`
-
-   For GPT, set `OPENAI_API_KEY` instead and run `pip install -e ".[openai]"` once.
-3. **Run it** with a top model and all the checks:
-   ```bash
-   # Claude Fable 5.2 (Anthropic's most capable model)
-   freereport check my_paper.zip --model claude-fable-5-2 --deepdive --blindspot --council --journal "Journal of International Economics"
-
-   # or OpenAI's top model, GPT-6 Astra
-   freereport check my_paper.zip --model gpt-6-astra --deepdive --blindspot --council --journal "Journal of International Economics"
-   ```
-   It first shows the estimated cost and asks before paying. With Claude you can add `--overnight` for half price; the answer then comes within a few hours.
-4. **Read the report**: `reports/my_paper.pdf` (also `.md` and `.json`).
-
-`my_paper.zip` can be a .zip of your LaTeX folder, a single `.tex` file or a PDF. Leave out `--journal` if you have no target journal.
-
-## Run it on a ChatGPT or Claude plan (no API key)
-
-If you pay for ChatGPT (Plus or Pro) or Claude (Pro or Max), you can run FreeReport through that plan's coding assistant instead of an API key: **Codex** for ChatGPT, **Claude Code** for Claude. The assistant does the reviewers' work and FreeReport builds the same report. Nothing extra is charged; it uses your plan's allowance.
-
-1. Install the assistant and sign in with your plan:
-   - ChatGPT: install Codex (https://developers.openai.com/codex), then run `codex` and choose "Sign in with ChatGPT".
-   - Claude: install Claude Code (https://claude.com/claude-code), then run `claude` and sign in with your Claude account.
-2. Get FreeReport (first time: `git clone https://github.com/alemarty/freereport.git`, then `cd freereport` and `pip install -e .`). **Before each new paper**, update it with `git pull` and `pip install -e .` (the assistant also does this itself at the start).
-3. Open the assistant **inside the `freereport` folder** (`codex` or `claude`) and ask, for example:
-   > Check my paper C:\Users\me\paper.zip with deepdive, blindspot and the council, for the Journal of International Economics.
-4. It follows the instructions in `AGENTS.md`: it runs `freereport assistant`, does each task it is given, saves the answer and runs it again, until it prints `DONE`. The report is in `reports/`.
-
-Good to know:
-- All options work: `--deepdive`, `--blindspot`, `--council` and `--journal`. The basic run is 3 steps; with every option it is 13, and each step reads the whole paper, so a full run can use a large share of a plan's allowance (Pro or Max plans have more room). For a lighter run, leave out the council. If the limit is reached, ask again later: the answers so far are kept in `freereport-work/` and it continues where it stopped.
-- If the assistant runs code to check a point, that code and its output are saved beside the report as `<paper>_verification.md` instead of filling the PDF; each comment says in one line how it was checked.
-- Use the most capable model your plan offers (in Codex and Claude Code you can pick it with `/model`).
-- Results can vary a bit more between runs than with the API version, because the assistant runs the steps itself.
-- You can also run the loop by hand: `freereport assistant paper.zip --blindspot` prints the next task file and where to save the answer.
-
-## Install
-
-You need Python 3.10 or newer.
+**Step 1. Get the code.** You need Python 3.10 or newer and git. Copy each line into a terminal (Terminal on macOS, PowerShell on Windows):
 
 ```bash
 git clone https://github.com/alemarty/freereport.git
@@ -78,7 +42,17 @@ cd freereport
 pip install -e .
 ```
 
-## Set your API key
+Already have it? Update it instead, from inside the `freereport` folder:
+
+```bash
+git pull
+pip install -e .
+```
+
+**Step 2. Connect an AI.** Two ways:
+
+- **With an API key** (you pay the AI company per paper, a few dollars): see below.
+- **With your ChatGPT or Claude plan** (no extra charge): skip to [question 4](#4-i-have-a-chatgpt-or-claude-plan-but-no-api-key-can-i-still-use-it).
 
 FreeReport works with **Claude** (Anthropic, the default), **GPT** (OpenAI) or **Gemini** (Google). You pay the company directly with your own API key (a password-like code linked to your account and its billing).
 
@@ -90,9 +64,7 @@ FreeReport works with **Claude** (Anthropic, the default), **GPT** (OpenAI) or *
 
 On Windows PowerShell use `$env:ANTHROPIC_API_KEY = "..."` (same for the others).
 
-### Choose the AI
-
-Pick the model with `--model`; the company is recognised from the name:
+**Step 3. Choose the AI** (optional; the default is Claude Opus 5.5). Pick the model with `--model`; the company is recognised from the name:
 
 | `--model` | Company | Price per million tokens (in / out) | Note |
 |---|---|---|---|
@@ -106,14 +78,25 @@ Pick the model with `--model`; the company is recognised from the name:
 
 All three read PDFs, LaTeX and `.zip` bundles, figures included. Prices are list prices from October 2026; each report shows the real cost. Other models from the same companies also work, but without a cost estimate.
 
-## Run
+## 3. How do I check my paper?
 
 ```bash
-freereport check my_paper.pdf
-freereport check papers/*.pdf --out reports/
+freereport check my_paper.zip
 ```
 
-### What you can give it
+With a top model and all the checks:
+
+```bash
+# Claude Fable 5.2 (Anthropic's most capable model)
+freereport check my_paper.zip --model claude-fable-5-2 --deepdive --blindspot --council --journal "Journal of International Economics"
+
+# or OpenAI's top model, GPT-6 Astra
+freereport check my_paper.zip --model gpt-6-astra --deepdive --blindspot --council --journal "Journal of International Economics"
+```
+
+It first shows the estimated cost and asks before paying. Several papers at once: `freereport check papers/*.pdf --out reports/`.
+
+**What you can give it**
 
 | Input | Example | What the AI sees |
 |---|---|---|
@@ -123,13 +106,34 @@ freereport check papers/*.pdf --out reports/
 
 LaTeX comments (`% ...`) are removed before sending, so private notes in your source stay private.
 
-For each paper you get three files in `reports/`:
+**What you get**, in `reports/`:
 
 - `my_paper.pdf`: the formatted report to read, print or share.
 - `my_paper.md`: the same report as plain text (Markdown).
-- `my_paper.json`: the same results as data, plus token usage and cost (used for testing in step 2).
+- `my_paper.json`: the same results as data, plus token usage and cost (useful for tools and comparisons).
 
-### Cost before you run
+## 4. I have a ChatGPT or Claude plan but no API key. Can I still use it?
+
+Yes. If you pay for ChatGPT (Plus or Pro) or Claude (Pro or Max), you can run FreeReport through that plan's coding assistant instead of an API key: **Codex** for ChatGPT, **Claude Code** for Claude. The assistant does the reviewers' work and FreeReport builds the same report. Nothing extra is charged; it uses your plan's allowance.
+
+**Before you start, turn off training on your chats** (see [question 9](#9-would-my-paper-be-leaked-or-used-to-train-ai)).
+
+1. Install the assistant and sign in with your plan:
+   - ChatGPT: install Codex (https://developers.openai.com/codex), then run `codex` and choose "Sign in with ChatGPT".
+   - Claude: install Claude Code (https://claude.com/claude-code), then run `claude` and sign in with your Claude account.
+2. Get FreeReport (see [question 2](#2-how-do-i-set-up-freereport), step 1). **Before each new paper**, update it with `git pull` and `pip install -e .` (the assistant also does this itself at the start).
+3. Open the assistant **inside the `freereport` folder** (`codex` or `claude`) and ask, for example:
+   > Check my paper C:\Users\me\paper.zip with deepdive, blindspot and the council, for the Journal of International Economics.
+4. It follows the instructions in `AGENTS.md`: it runs `freereport assistant`, does each task it is given, saves the answer and runs it again, until it prints `DONE`. The report is in `reports/`.
+
+Good to know:
+- All options work: `--deepdive`, `--blindspot`, `--council` and `--journal`. The basic run is 3 steps; with every option it is 13, and each step reads the whole paper, so a full run can use a large share of a plan's allowance (Pro or Max plans have more room). For a lighter run, leave out the council. If the limit is reached, ask again later: the answers so far are kept in `freereport-work/` and it continues where it stopped.
+- If the assistant runs code to check a point, that code and its output are saved beside the report as `<paper>_verification.md` instead of filling the PDF; each comment says in one line how it was checked.
+- Use the most capable model your plan offers (in Codex and Claude Code you can pick it with `/model`).
+- Results can vary a bit more between runs than with the API version, because the assistant runs the steps itself.
+- You can also run the loop by hand: `freereport assistant paper.zip --blindspot` prints the next task file and where to save the answer.
+
+## 5. How much does it cost, and how do I keep it low?
 
 Before spending anything, FreeReport measures your paper with the API's free token counter and shows a price range, then asks:
 
@@ -170,10 +174,14 @@ Change them with `--max-tokens 600000` or `--max-cost 40`. When checking several
 
 Options:
 
-- `--model ...`: which AI to use (see [Choose the AI](#choose-the-ai)).
+- `--model ...`: which AI to use (see [question 2](#2-how-do-i-set-up-freereport), step 3).
 - `--effort medium`: think less, cost less. Default is `high` for the steps that find and verify errors, judge referee comments and write the council's opinions; steps that only sort, summarise or match text (splitting referee reports, overviews, the resubmission status and letter checks) use `medium` on their own. `--effort` never raises them above what you choose.
 
-### Modes
+**How FreeReport keeps costs down.** The paper is sent once and cached (stored temporarily by the API), so agents 2 and 3 pay about a tenth of the normal price to re-read it. The cache normally lasts 5 minutes. For runs that re-read the paper many times or include a long call (`--council`, `--blindspot`, `--deepdive`, `respond`, `resubmit`), Claude keeps it for 1 hour instead. Writing it costs a bit more once ($8 instead of $5 per million tokens on Opus), but it never expires mid-run and has to be paid again. On a 270k-token paper this cuts the worst-case cost of `--council` from about $17 to about $7.
+
+The LaTeX source is sent lean: comments and switched-off blocks (`\begin{comment}`, `\iffalse ... \fi`) are left out, and each file name is written once as a header instead of on every line, which makes the source about a quarter shorter. `--overnight` halves the whole bill. Each report shows the cost.
+
+## 6. How do I use the additional features?
 
 Every run starts with the **baseline**: the 3 core agents (Adversary, Data Auditor, Synthesis Critic). `--quick` names it explicitly. The extra modes below are added **on top of** the baseline and can be combined with each other (not with `--quick`).
 
@@ -196,7 +204,7 @@ freereport check my_paper.zip --deepdive --journal "Nature Communications"
 freereport check my_paper.zip --journal "Journal of Development Economics"
 ```
 
-## Responding to referee reports
+## 7. My paper has referee reports. What can FreeReport do?
 
 Got reports back from a journal? Give FreeReport your paper and the reports (one file per referee: `.pdf`, `.docx`, `.txt` or `.md`):
 
@@ -223,7 +231,7 @@ You get, in `reports/`:
 
 Try it with the examples: `freereport respond examples/sample_paper.pdf --reviews examples/referee_reports/*.txt`
 
-## Before resubmitting
+## 8. I revised my paper. Can it check it before I resubmit?
 
 Revised the paper after the reports? Give FreeReport the **revised paper**, the **original** (the version the referees read) and the **referee reports**:
 
@@ -242,17 +250,13 @@ Give both versions in the same form (both PDF, or both LaTeX). It:
 
 Add `--previous reports/my_paper_referee_response.json` (from `freereport respond`) to keep the same comment numbers and the earlier plan.
 
-### Final review of your own response letter
-
-Wrote your own letter? Add `--letter` and every claim in it ("we added a robustness table", "Equation 3 is corrected") is checked against the real changes: **confirmed**, **partly done**, **not found** or **contradicted**, problems first. It also lists referee comments your letter does not answer.
+**Checking your own response letter.** Wrote your own letter? Add `--letter` and every claim in it ("we added a robustness table", "Equation 3 is corrected") is checked against the real changes: **confirmed**, **partly done**, **not found** or **contradicted**, problems first. It also lists referee comments your letter does not answer.
 
 ```bash
 freereport resubmit revised.zip --original my_paper.zip --reviews r1.pdf r2.pdf --letter my_response.tex
 ```
 
-### Quick double-check
-
-`--quick` makes `resubmit` a cheap double-check: it sends only the list of changes (not the whole paper) and skips the error check, so it costs a fraction of a full run (the report shows the exact cost). Good for a last look after small fixes; run without `--quick` for the full review.
+**Quick double-check.** `--quick` makes `resubmit` a cheap double-check: it sends only the list of changes (not the whole paper) and skips the error check, so it costs a fraction of a full run (the report shows the exact cost). Good for a last look after small fixes; run without `--quick` for the full review.
 
 ```bash
 freereport resubmit revised.zip --original my_paper.zip --reviews r1.pdf r2.pdf --letter my_response.tex --quick
@@ -270,7 +274,26 @@ You get, in `reports/`:
 
 Try it with the examples: `freereport resubmit examples/sample_paper_revised.pdf --original examples/sample_paper.pdf --reviews examples/referee_reports/*.txt`
 
-## Try it on the sample paper
+## 9. Would my paper be leaked, or used to train AI?
+
+**FreeReport itself keeps nothing.** It runs on your computer and sends the paper only to the AI company you choose. Nothing goes to us. LaTeX comments (`% ...`) are removed before sending, so private notes in your source stay private.
+
+**Whether the AI company may train on your paper depends on how you connect:**
+
+| How you run it | Used to train AI? | What to do |
+|---|---|---|
+| Claude API key (Anthropic) | No. Anthropic does not train on API data unless your organisation opts in. Kept 30 days. | Nothing. |
+| OpenAI API key (GPT) | No. OpenAI does not train on API data. | Nothing. |
+| Gemini API key, **paid** tier (billing on) | No. Google does not use paid-tier prompts to improve its products. | Nothing. |
+| Gemini API key, **free** tier | **Yes, it can.** Google may use what you send to improve its products, and human reviewers may read it. (Users in the EU, Switzerland and the UK get the paid-tier terms even on the free tier.) | Turn on billing for your key, or use Claude or GPT. FreeReport prints a reminder when you use Gemini. |
+| ChatGPT plan (Codex) | **Yes, unless you turn it off.** | ChatGPT → profile icon → Settings → Data controls → turn off "Improve the model for everyone". This is an account setting; check it covers Codex in OpenAI's help pages. |
+| Claude plan (Claude Code) | **Yes, unless you turn it off.** If it is on, chats are kept up to 5 years; if off, 30 days. | claude.ai → Settings → Privacy → turn off "Help improve our AI models". It covers Claude Code too. |
+
+In plan mode FreeReport shows a privacy reminder at the start, and the assistant asks you to confirm the setting is off before it reads the paper.
+
+Turning a setting off only covers new chats; anything already used for training stays in models already trained. These are the companies' rules in December 2026; check their pages if in doubt: [Anthropic](https://privacy.claude.com/en/articles/12109829-how-do-i-change-my-model-improvement-privacy-settings), [Claude Code](https://code.claude.com/docs/en/data-usage), [OpenAI](https://help.openai.com/en/articles/5722486-how-your-data-is-used-to-improve-model-performance), [Gemini API](https://ai.google.dev/gemini-api/terms).
+
+## 10. Can I try it first on a sample paper?
 
 `examples/sample_paper.pdf` is a one-page fake paper with 3 planted errors (listed in `examples/make_sample_paper.py`). A good run should find all three.
 
@@ -278,27 +301,21 @@ Try it with the examples: `freereport resubmit examples/sample_paper_revised.pdf
 freereport check examples/sample_paper.pdf
 ```
 
-## How it keeps costs down
+## 11. Can I share or change the code?
 
-The paper is sent once and cached (stored temporarily by the API), so agents 2 and 3 pay about a tenth of the normal price to re-read it. The cache normally lasts 5 minutes. For runs that re-read the paper many times or include a long call (`--council`, `--blindspot`, `--deepdive`, `respond`, `resubmit`), Claude keeps it for 1 hour instead. Writing it costs a bit more once ($8 instead of $5 per million tokens on Opus), but it never expires mid-run and has to be paid again. On a 270k-token paper this cuts the worst-case cost of `--council` from about $17 to about $7.
+All rights reserved. You may download and run FreeReport to check your own papers, and read the code, but not copy, change, redistribute or sell it, or build a product or service on it, without written permission. See [LICENSE](LICENSE).
 
-The LaTeX source is sent lean: comments and switched-off blocks (`\begin{comment}`, `\iffalse ... \fi`) are left out, and each file name is written once as a header instead of on every line, which makes the source about a quarter shorter. `--overnight` halves the whole bill. Each report shows the cost.
+## For developers
 
-## Tests
+**Tests.** The tests use a fake model, so they cost nothing.
 
 ```bash
 pip install -e ".[dev]"
 pytest
 ```
 
-The tests use a fake model, so they cost nothing.
-
-## Roadmap
+**Roadmap.**
 
 1. ✅ Checker using the Claude API.
 2. Test on 5 to 10 real papers with known errors; measure errors found, false alarms and cost.
 3. University supercomputer (HPC) version: run an open model with vLLM on the cluster and point FreeReport at it.
-
-## License
-
-All rights reserved. You may download and run FreeReport to check your own papers, and read the code, but not copy, change, redistribute or sell it, or build a product or service on it, without written permission. See [LICENSE](LICENSE).
